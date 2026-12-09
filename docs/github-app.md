@@ -1,11 +1,11 @@
-# Posting reviews as your GitHub App
+# Reading private repositories as your GitHub App
 
-Without a GitHub tool, the agent reads public pull requests and answers
-in Tex. To have it read your private repositories and post each review
-on the pull request, give your Tex org a GitHub tool backed by a GitHub
-App you own. Reviews then come from the App (`<your app>[bot]`), never
-from a person's account, and the App's key stays in Tex's vault: the
-sandbox never holds a token.
+Without a GitHub tool, the agent reads public pull requests. To have it
+read your private repositories, give your Tex org a GitHub tool backed by
+a GitHub App you own, with read-only permissions. It reads as the App,
+never as a person, and the App's key stays in Tex's vault: the sandbox
+never holds a token. The agent still writes nothing on GitHub: its
+review is its answer in Tex, for a person to post.
 
 The tool is made in Tex, not in this Terraform, since the provider does
 not yet take a GitHub App's key. `github_tool` names it.
@@ -27,11 +27,11 @@ Repository permissions, everything else at No access:
 | Permission | Access |
 |---|---|
 | Contents | Read-only |
-| Pull requests | Read and write |
+| Pull requests | Read-only |
 | Metadata | Read-only |
 
-With Contents read-only, the App cannot push or merge, whatever the
-agent is told. Create it, copy its **Client ID**, and under Private
+Every permission read-only: the App cannot write anything on GitHub,
+whatever the agent is told. Create it, copy its **Client ID**, and under Private
 keys **Generate a private key**: a `.pem` file downloads.
 
 ## 2. Install it
@@ -52,7 +52,6 @@ repository in `repos`.
   ```text
   api.github.com others anonymous
   GET /repos/acme/app/**
-  POST /repos/acme/app/pulls/*/reviews
   github.com basic x-access-token others anonymous
   GET /acme/app.git/info/refs
   POST /acme/app.git/git-upload-pack
@@ -60,9 +59,9 @@ repository in `repos`.
   ```
 
   That is reading the repository and its pull requests, fetching it with
-  git, its pull requests' `.diff`, and posting reviews. Any other request
-  goes with no token, as anyone's would: it can read public repositories,
-  and every write fails.
+  git, and its pull requests' `.diff`. Any other request goes with no
+  token, as anyone's would: it can read public repositories, and every
+  write fails.
 - **Allow:** `*.githubusercontent.com`
 - **Credential:** a GitHub App, with token URL
   `https://api.github.com/app/installations/<installation id>/access_tokens`,
@@ -74,14 +73,6 @@ repository in `repos`.
 Save, then on the tool's page paste the whole `.pem` under **Private
 key** and save. Delete the downloaded file.
 
-What the rules cannot hold back: they name paths, not what a request
-asks for. A review the agent posts through them could approve or request
-changes, though `review.py` and its instructions post only comments, and
-it could go on any pull request in those repositories. If your branch
-protection counts approvals, an approval from the App would count; the
-instructions forbid one, and text in a pull request written to steer the
-agent is how one could come about (docs/safety.md).
-
 The same tool through Tex's API, with an admin's token:
 
 ```sh
@@ -92,8 +83,7 @@ curl -X PUT https://app.trytex.ai/v1/mcp-servers/github-reviews \
   "cli": {
     "hosts": [
       {"host": "api.github.com", "others": "anonymous", "requests": [
-        {"method": "GET", "path": "/repos/acme/app/**"},
-        {"method": "POST", "path": "/repos/acme/app/pulls/*/reviews"}]},
+        {"method": "GET", "path": "/repos/acme/app/**"}}]},
       {"host": "github.com", "auth": {"basic": "x-access-token"}, "others": "anonymous", "requests": [
         {"method": "GET", "path": "/acme/app.git/info/refs"},
         {"method": "POST", "path": "/acme/app.git/git-upload-pack"},
@@ -120,5 +110,5 @@ curl -X PUT https://app.trytex.ai/v1/mcp-servers/github-reviews/credential \
 github_tool = "github-reviews"
 ```
 
-and `terraform apply`. The next review it does is posted on the pull
-request.
+and `terraform apply`. The agent then reads that repository's pull
+requests as the App.

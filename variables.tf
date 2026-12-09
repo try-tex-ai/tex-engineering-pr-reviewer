@@ -13,7 +13,7 @@ variable "repos" {
 }
 
 variable "github_tool" {
-  description = "The name of your Tex org's GitHub tool, made in Tex with your GitHub App as in docs/github-app.md. Set, the agent reads private repositories the App is installed on and posts each review on the pull request as the App. Unset, it reads public repositories only and answers in Tex."
+  description = "The name of your Tex org's GitHub tool, made in Tex with your GitHub App as in docs/github-app.md. Set, the agent reads the private repositories the App is installed on. Unset, it reads public repositories only. Either way it answers in Tex and writes nothing on GitHub."
   type        = string
   default     = null
 }

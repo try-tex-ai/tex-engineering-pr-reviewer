@@ -39,10 +39,9 @@ Then set:
 
 - **`repos`:** your repositories, as `owner/name`. Each gets a page in
   the knowledge base, which the curator fills in from reviews.
-- **`github_tool`:** your Tex org's GitHub tool, backed by a GitHub App
-  you make, so the agent reads private repositories and posts each review
-  on the pull request as the App. [docs/github-app.md](docs/github-app.md)
-  walks through it.
+- **`github_tool`:** your Tex org's GitHub tool, backed by a read-only
+  GitHub App you make, so the agent reads private repositories.
+  [docs/github-app.md](docs/github-app.md) walks through it.
 - **`review_pull_requests = true`:** a review when a pull request is
   opened or marked ready, from authors in `review_from`. In Tex, as an
   admin, open Settings, GitHub, set a webhook secret and copy the
@@ -73,9 +72,9 @@ variables.tf                     repos, the GitHub tool, the webhook, Slack, ema
 agents/pr-reviewer.md            the agent's instructions
 skills/review-format/            Markdown: how a review reads
 skills/github-pr/fetch.sh        Bash: the pull request's details, diff and a checkout of its head
-skills/github-pr/review.py       Python: the diff's line numbers, and posting one review as a comment
+skills/github-pr/diff.py         Python: the diff's files and line numbers, to cite
 knowledge/                       the knowledge base's starting pages: conventions, one page a repository
-docs/github-app.md               the GitHub App and Tex tool for private repositories and posting
+docs/github-app.md               the read-only GitHub App and Tex tool for private repositories
 ```
 
 The agent reads the knowledge base at `/knowledge_base` and never writes
@@ -89,11 +88,12 @@ has bash, git, curl and Python 3.
 
 ## What it is not
 
-It reviews; it does not fix, approve or merge. It never runs the code it
+It reviews; it does not fix, approve, merge or comment. Its review is
+its answer in Tex, in Slack or by email, for a person to post: Tex can
+hold an MCP tool's writes for a person's approval, but not a write
+through a CLI, so this example makes none. It never runs the code it
 reviews, so it finds what reading finds: it will not catch what only a
-test run shows, and your CI still has to pass. A review is posted as a
-comment, never as an approval or a request for changes, so it blocks
-nothing.
+test run shows, and your CI still has to pass.
 
 [docs/safety.md](docs/safety.md) says what the agent can reach and spend.
 

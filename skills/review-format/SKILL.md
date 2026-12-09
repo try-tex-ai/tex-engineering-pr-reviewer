@@ -1,6 +1,6 @@
 ---
 name: review-format
-description: How a pull request review reads. Use for every review, posted or not.
+description: How a pull request review reads. Use for every review.
 ---
 
 # Review format

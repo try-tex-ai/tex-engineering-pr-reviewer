@@ -65,7 +65,7 @@ else
   head=""
 fi
 
-DIR="$dir" HEAD_SHA="$head" REVIEW_PY="$(dirname "$0")/review.py" python3 - "${notes[@]+"${notes[@]}"}" <<'PY'
+DIR="$dir" HEAD_SHA="$head" DIFF_PY="$(dirname "$0")/diff.py" python3 - "${notes[@]+"${notes[@]}"}" <<'PY'
 import json, os, re, sys
 
 d = os.environ["DIR"]
@@ -90,7 +90,7 @@ elif head:
 
 if os.path.exists(f"{d}/diff.patch"):
     import subprocess
-    listed = subprocess.run([sys.executable, os.environ["REVIEW_PY"], "files", f"{d}/diff.patch"],
+    listed = subprocess.run([sys.executable, os.environ["DIFF_PY"], "files", f"{d}/diff.patch"],
                             capture_output=True, text=True, check=True).stdout
     open(f"{d}/files.txt", "w").write(listed)
     rows = [l.split("\t") for l in listed.splitlines()]

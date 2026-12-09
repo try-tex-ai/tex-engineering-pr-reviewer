@@ -1,6 +1,4 @@
 locals {
-  posts = var.github_tool != null
-
   skills = ["review-format", "github-pr"]
 
   skill_files = {
@@ -11,7 +9,7 @@ locals {
   }
 
   executable = {
-    "github-pr" = ["fetch.sh", "review.py"]
+    "github-pr" = ["fetch.sh", "diff.py"]
   }
 }
 
@@ -22,7 +20,7 @@ resource "tex_knowledge_base" "engineering" {
 
   curator {
     model          = var.curator_model
-    tokens_per_day = 2000000
+    tokens_per_day = 2500000
   }
 
   # Starting pages. Once the curator or a person changes one, it is
@@ -48,7 +46,7 @@ resource "tex_agent" "pr_reviewer" {
   knowledge_base = tex_knowledge_base.engineering.name
   instructions = templatefile("${path.module}/agents/pr-reviewer.md", {
     repos       = var.repos
-    posts       = local.posts
+    github      = var.github_tool != null
     webhook     = var.review_pull_requests
     review_from = var.review_from
   })
@@ -68,15 +66,15 @@ resource "tex_agent" "pr_reviewer" {
   }
 
   dynamic "tools" {
-    for_each = local.posts ? [var.github_tool] : []
+    for_each = var.github_tool == null ? [] : [var.github_tool]
     content {
       mcp = [{ server = tools.value }]
     }
   }
 
   # GitHub's API, git and the public diffs. With github_tool set, Tex's
-  # proxy adds the App's token on the hosts the tool names; without it,
-  # these requests go with no token, as anyone's would.
+  # proxy adds the App's read-only token to the requests the tool names;
+  # without it, these requests go with no token, as anyone's would.
   sandbox {
     egress = [
       "api.github.com",
