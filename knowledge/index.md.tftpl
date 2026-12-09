@@ -1,0 +1,19 @@
+# Engineering
+
+How this team reviews code.
+
+- [Review conventions](conventions.md): what to flag and what to leave.
+
+## Repositories
+
+%{ if length(repos) == 0 ~}
+None listed yet. Each repository reviewed gets a page under `repos/`.
+%{ else ~}
+%{ for r in repos ~}
+- [${r}](repos/${lower(r)}.md)
+%{ endfor ~}
+%{ endif ~}
+
+## Newest conventions
+
+None yet.

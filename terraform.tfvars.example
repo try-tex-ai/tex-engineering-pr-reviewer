@@ -1,0 +1,17 @@
+# Your repositories, as owner/name.
+repos = ["acme/app"]
+
+# Your Tex org's GitHub tool, backed by your GitHub App (docs/github-app.md),
+# to read private repositories and post reviews on the pull request.
+# github_tool = "github-reviews"
+
+# Review each pull request when it is opened or marked ready, from
+# GitHub's webhook (README.md says how to add it).
+# review_pull_requests = true
+# review_from          = ["OWNER", "MEMBER", "COLLABORATOR"]
+
+# A Slack channel where mentioning Tex with a pull request's link starts a review.
+# slack_channel = "C0123ABCD"
+
+# Members of your Tex org emailed when a review finishes.
+# notify_email = ["you@example.com"]

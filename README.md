@@ -1,0 +1,102 @@
+# Pull request reviewer
+
+An engineering agent that reviews pull requests the way your most
+careful reviewer does: it reads the diff and the code around it, and
+flags what would break, each with the file, the line and a case that
+fails, and leaves out the rest. When someone answers a review ("that's
+on purpose, the client retries"), a curator files it in the team's
+conventions, so the next review knows. It runs on
+[Tex](https://trytex.ai), defined here as Terraform.
+
+## Try it on a public pull request
+
+You need a Tex org and [Terraform](https://developer.hashicorp.com/terraform/install) 1.11 or later.
+
+1. In Tex, as an admin, open Settings, API tokens, and make a token.
+2. Apply it as it is. Nothing runs until you message the agent, and it
+   needs no GitHub access for public repositories:
+
+   ```sh
+   git clone https://github.com/try-tex-ai/tex-engineering-pr-reviewer
+   cd tex-engineering-pr-reviewer
+   export TEX_API_KEY=...   # the token
+   terraform init
+   terraform apply
+   ```
+
+3. In Tex, open pr-reviewer and send it
+   `Review https://github.com/sinatra/sinatra/pull/2114`.
+   Sinatra merged that pull request and later reverted it, because an app
+   mounted at a path no longer answered at that path.
+
+## Use it on your repositories
+
+```sh
+cp terraform.tfvars.example terraform.tfvars
+```
+
+Then set:
+
+- **`repos`:** your repositories, as `owner/name`. Each gets a page in
+  the knowledge base, which the curator fills in from reviews.
+- **`github_tool`:** your Tex org's GitHub tool, backed by a GitHub App
+  you make, so the agent reads private repositories and posts each review
+  on the pull request as the App. [docs/github-app.md](docs/github-app.md)
+  walks through it.
+- **`review_pull_requests = true`:** a review when a pull request is
+  opened or marked ready, from authors in `review_from`. In Tex, as an
+  admin, open Settings, GitHub, set a webhook secret and copy the
+  webhook's address. On each repository in GitHub, **Settings, Webhooks,
+  Add webhook**: that address as the Payload URL, content type
+  `application/json`, the same secret, and **Let me select individual
+  events**, Pull requests only.
+- **`slack_channel`:** the channel's id. Install Tex's Slack app in
+  Settings, Slack, and `/invite @Tex` there. A message that mentions Tex
+  with a pull request's link starts a review, answered in its thread.
+  Only members of your Tex org, matched by their Slack email, can start
+  one, and when several agents listen in the channel, the word after the
+  mention names the agent.
+- **`notify_email`:** members emailed when a review finishes.
+
+Edit `conventions.md` in the knowledge base to say what your team
+flags and what it leaves, or let the curator learn it from your answers.
+
+## Sample
+
+SAMPLE: a real review of sinatra/sinatra#2114 goes here.
+
+## How it works
+
+```text
+main.tf                          the knowledge base, its curator and the agent
+variables.tf                     repos, the GitHub tool, the webhook, Slack, email
+agents/pr-reviewer.md            the agent's instructions
+skills/review-format/            Markdown: how a review reads
+skills/github-pr/fetch.sh        Bash: the pull request's details, diff and a checkout of its head
+skills/github-pr/review.py       Python: the diff's line numbers, and posting one review as a comment
+knowledge/                       the knowledge base's starting pages: conventions, one page a repository
+docs/github-app.md               the GitHub App and Tex tool for private repositories and posting
+```
+
+The agent reads the knowledge base at `/knowledge_base` and never writes
+it: the curator does, after each session. The starting pages are a seed:
+once the curator or a person changes one, a later `terraform apply`
+leaves it as it is. A repository added to `repos` later gets its page, and
+the curator adds it to `index.md` once it has changed that page.
+
+Each skill loads read-only, as a Claude Code or Codex skill. The sandbox
+has bash, git, curl and Python 3.
+
+## What it is not
+
+It reviews; it does not fix, approve or merge. It never runs the code it
+reviews, so it finds what reading finds: it will not catch what only a
+test run shows, and your CI still has to pass. A review is posted as a
+comment, never as an approval or a request for changes, so it blocks
+nothing.
+
+[docs/safety.md](docs/safety.md) says what the agent can reach and spend.
+
+## License
+
+MIT
