@@ -16,7 +16,7 @@ import sys
 
 
 def die(msg, code=1):
-    print(f"review.py: {msg}", file=sys.stderr)
+    print(f"diff.py: {msg}", file=sys.stderr)
     sys.exit(code)
 
 
