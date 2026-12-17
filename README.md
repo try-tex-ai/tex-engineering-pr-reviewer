@@ -62,7 +62,28 @@ flags and what it leaves, or let the curator learn it from your answers.
 
 ## Sample
 
-SAMPLE: a real review of sinatra/sinatra#2114 goes here.
+The agent's answer to the message above, from a real run on 2026-12-17.
+It posted nothing on GitHub. […] marks what we cut.
+
+> **2 findings** in "`PATH_INFO` can never be empty." (sinatra/sinatra#2114, at 163aab8). This PR is already merged, so these would be follow-ups.
+>
+> 1. **Risk** `lib/sinatra/base.rb:1101`: removing `route = '/' if route.empty? && …` breaks `get '/'` for any app mounted under a path. Rack's own `Rack::URLMap` (used by `map` in `config.ru`, and documented in `README.md:2711`) splits the request so that `PATH_INFO` is whatever comes after the mount point. For `GET /a` under `map('/a') { run App }`, that leaves `SCRIPT_NAME="/a"` and `PATH_INFO=""`.
+>    - **Before:** `""` was treated as `/`, so `get '/'` answered.
+>    - **Now:** the pattern `/` doesn't match `""`, so `GET /a` returns 404. Only `/a/` still works.
+>
+>    So the title is true when a server talks to the app directly, but not behind Rack's own routing. The description ("Fixes #2113") doesn't mention this, and the CHANGELOG line doesn't say that `/mount` stops matching `get '/'`.
+>
+>    Fix: keep the fallback but drop the setting:
+>    ```ruby
+>    route = '/' if route.empty?
+>    ```
+>    If dropping that fallback is the intent, say so in the CHANGELOG under a breaking-change heading.
+>
+>    I couldn't read rack's `urlmap.rb` here (fetch refused), so the `PATH_INFO=""` behaviour is from my memory of rack 3, not from code I saw. A test in `test/routing_test.rb` would settle it: mount an app with `get('/')` via `Rack::Builder` + `map('/test')` and request `/test`. The test at `test/routing_test.rb:1595` almost does this already, but it only requests `/test/foo`.
+>
+> 2. **Risk** `test/routing_test.rb:245`: both empty-`PATH_INFO` tests are deleted and nothing replaces them. […] The test from finding 1 would cover it without going through Lint. Also, anyone who calls `settings.empty_path_info?` without having `set` it now gets `NoMethodError`, because the default `set :empty_path_info, nil` is gone (`lib/sinatra/base.rb:2003`).
+>
+> Checked: the diff; in the checkout, `process_route` and `route` in `lib/sinatra/base.rb`, the routing tests, `rack-protection/` (it handles empty `PATH_INFO` in `path_traversal.rb:17`), and the README's mounting docs.
 
 ## How it works
 
