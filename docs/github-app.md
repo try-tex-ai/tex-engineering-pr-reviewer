@@ -7,8 +7,8 @@ never as a person, and the App's key stays in Tex's vault: the sandbox
 never holds a token. The agent still writes nothing on GitHub: its
 review is its answer in Tex, for a person to post.
 
-The tool is made in Tex, not in this Terraform, since the provider does
-not yet take a GitHub App's key. `github_tool` names it.
+Make the tool in Tex as below, or as a `tex_tool` with a `github-app`
+credential (provider 0.6.0 or later). `github_tool` names it.
 
 ## 1. Create the App
 
@@ -83,7 +83,7 @@ curl -X PUT https://app.trytex.ai/v1/mcp-servers/github-reviews \
   "cli": {
     "hosts": [
       {"host": "api.github.com", "others": "anonymous", "requests": [
-        {"method": "GET", "path": "/repos/acme/app/**"}}]},
+        {"method": "GET", "path": "/repos/acme/app/**"}]},
       {"host": "github.com", "auth": {"basic": "x-access-token"}, "others": "anonymous", "requests": [
         {"method": "GET", "path": "/acme/app.git/info/refs"},
         {"method": "POST", "path": "/acme/app.git/git-upload-pack"},

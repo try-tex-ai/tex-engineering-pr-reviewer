@@ -2,7 +2,7 @@
 repos = ["acme/app"]
 
 # Your Tex org's GitHub tool, backed by your GitHub App (docs/github-app.md),
-# to read private repositories and post reviews on the pull request.
+# to read private repositories.
 # github_tool = "github-reviews"
 
 # Review each pull request when it is opened or marked ready, from
