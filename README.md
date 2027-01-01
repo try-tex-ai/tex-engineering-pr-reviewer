@@ -27,6 +27,12 @@ run minutes still use credit.
    terraform apply
    ```
 
+   The plan warns that the project General does not have the knowledge base
+   yet. The same apply gives it.
+
+   Applied an earlier copy? After you pull, run `terraform init` once,
+   then apply.
+
 3. In Tex, open pr-reviewer and send it
    `Review https://github.com/sinatra/sinatra/pull/2114`.
    Sinatra merged that pull request and later reverted it, because an app
@@ -51,9 +57,14 @@ Then set:
   webhook's address. On each repository in GitHub, **Settings, Webhooks,
   Add webhook**: that address as the Payload URL, content type
   `application/json`, the same secret, and **Let me select individual
-  events**, Pull requests only.
+  events**, Pull requests only. In Tex's Settings, Roles, under **What
+  roles may use**, give GitHub's events to member, which is everyone: a
+  member may then start agents of their own on them.
 - **`slack_channel`:** the channel's id. Install Tex's Slack app in
-  Settings, Slack, and `/invite @Tex` there. A message that mentions Tex
+  Settings, Slack. On that page, under **Channels**, add the channel and
+  give it to member, which is everyone: a member may then have agents of
+  their own listen there. In Slack, `/invite @Tex` to the channel. A
+  message that mentions Tex
   with a pull request's link starts a review, answered in its thread.
   Only members of your Tex org, matched by their Slack email, can start
   one, and when several agents listen in the channel, the word after the

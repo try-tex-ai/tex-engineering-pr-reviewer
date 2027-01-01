@@ -45,3 +45,11 @@
   a later `terraform apply` leaves it as it is, and removing it from the
   configuration deletes nothing. `terraform destroy` deletes the agent
   and the knowledge base; the GitHub tool, made in Tex, stays.
+- **The project General.** The agent is in it, so whoever has General,
+  which is everyone unless an admin changed that, can change the agent.
+  The apply gives General the Slack channel and GitHub's events when you
+  turn them on. `terraform destroy`, or turning one off, takes it from
+  General again. Tex refuses that while another agent there uses it. To
+  leave it with General, first run
+  `terraform state rm 'tex_project_slack_channel.listens[0]'` or
+  `terraform state rm 'tex_project_source.github[0]'`.

@@ -40,10 +40,43 @@ resource "tex_knowledge_base" "engineering" {
   )
 }
 
+# An agent reads only what its project has. General is the project of an
+# agent that names none.
+resource "tex_project_knowledge_base" "engineering" {
+  project        = "general"
+  knowledge_base = tex_knowledge_base.engineering.name
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+# A role that has General must have GitHub's events first (README.md).
+resource "tex_project_source" "github" {
+  count   = var.review_pull_requests ? 1 : 0
+  project = "general"
+  source  = "github"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+# A role that has General must have the channel first (README.md).
+resource "tex_project_slack_channel" "listens" {
+  count   = var.slack_channel == null ? 0 : 1
+  project = "general"
+  channel = var.slack_channel
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
 resource "tex_agent" "pr_reviewer" {
   name           = "${var.name_prefix}pr-reviewer"
   model          = var.model
-  knowledge_base = tex_knowledge_base.engineering.name
+  knowledge_base = tex_project_knowledge_base.engineering.knowledge_base
   instructions = templatefile("${path.module}/agents/pr-reviewer.md", {
     repos       = var.repos
     github      = var.github_tool != null
@@ -52,16 +85,16 @@ resource "tex_agent" "pr_reviewer" {
   })
 
   dynamic "trigger" {
-    for_each = var.review_pull_requests ? ["github:pull_request"] : []
+    for_each = tex_project_source.github
     content {
-      webhook = trigger.value
+      webhook = "${trigger.value.source}:pull_request"
     }
   }
 
   dynamic "trigger" {
-    for_each = var.slack_channel == null ? [] : [var.slack_channel]
+    for_each = tex_project_slack_channel.listens
     content {
-      slack = trigger.value
+      slack = trigger.value.channel
     }
   }
 

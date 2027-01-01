@@ -104,6 +104,12 @@ curl -X PUT https://app.trytex.ai/v1/mcp-servers/github-reviews/credential \
   --data-binary @<(python3 -c 'import json,sys; print(json.dumps({"value": open(sys.argv[1]).read()}))' app.pem)
 ```
 
+Either way, then open Settings, Roles in Tex and, under **What roles may
+use**, give the tool to member, which is everyone. An agent uses only what
+a role that has its project may use. Whoever has the tool may put it in
+agents of their own, which then read these repositories too. To keep that
+to fewer people, give it to another role that has the project General.
+
 ## 4. Point the agent at it
 
 ```hcl
