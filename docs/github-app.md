@@ -42,7 +42,7 @@ repositories in `repos` and no others. The page you land on ends in
 
 ## 3. Make the tool in Tex
 
-In Tex, **Tools, New tool**, a service the agent's CLIs call. The rules
+In Tex, **Org settings, Tools, New tool**, a service the agent's CLIs call. The rules
 below are for one repository, `acme/app`; repeat each rule for every
 repository in `repos`.
 
@@ -104,7 +104,7 @@ curl -X PUT https://app.trytex.ai/v1/mcp-servers/github-reviews/credential \
   --data-binary @<(python3 -c 'import json,sys; print(json.dumps({"value": open(sys.argv[1]).read()}))' app.pem)
 ```
 
-Either way, then open Settings, Roles in Tex and, under **What roles may
+Either way, then open Org settings, Roles in Tex and, under **What roles may
 use**, give the tool to member, which is everyone. An agent uses only what
 a role that has its project may use. Whoever has the tool may put it in
 agents of their own, which then read these repositories too. To keep that

@@ -11,11 +11,11 @@ conventions, so the next review knows. It runs on
 ## Try it on a public pull request
 
 You need a Tex org and [Terraform](https://developer.hashicorp.com/terraform/install) 1.11 or later.
-To run an agent, the org also needs credit (Settings, Billing, from $5).
-Model tokens can go on your own API key instead (Settings, Model keys), but
+To run an agent, the org also needs credit (Org settings, Billing, from $5).
+Model tokens can go on your own API key instead (Org settings, Model keys), but
 run minutes still use credit.
 
-1. In Tex, as an admin, open Settings, API tokens, and make a token.
+1. In Tex, as an admin, open Org settings, API tokens, and make a token.
 2. Apply it as it is. Nothing runs until you message the agent, and it
    needs no GitHub access for public repositories:
 
@@ -53,15 +53,15 @@ Then set:
   [docs/github-app.md](docs/github-app.md) walks through it.
 - **`review_pull_requests = true`:** a review when a pull request is
   opened or marked ready, from authors in `review_from`. In Tex, as an
-  admin, open Settings, GitHub, set a webhook secret and copy the
+  admin, open Org settings, GitHub, set a webhook secret and copy the
   webhook's address. On each repository in GitHub, **Settings, Webhooks,
   Add webhook**: that address as the Payload URL, content type
   `application/json`, the same secret, and **Let me select individual
-  events**, Pull requests only. In Tex's Settings, Roles, under **What
+  events**, Pull requests only. In Tex's Org settings, Roles, under **What
   roles may use**, give GitHub's events to member, which is everyone: a
   member may then start agents of their own on them.
 - **`slack_channel`:** the channel's id. Install Tex's Slack app in
-  Settings, Slack. On that page, under **Channels**, add the channel and
+  Org settings, Slack. On that page, under **Channels**, add the channel and
   give it to member, which is everyone: a member may then have agents of
   their own listen there. In Slack, `/invite @Tex` to the channel. A
   message that mentions Tex
@@ -118,7 +118,7 @@ once the curator or a person changes one, a later `terraform apply`
 leaves it as it is. A repository added to `repos` later gets its page, and
 the curator adds it to `index.md` once it has changed that page.
 
-Each skill loads read-only, as a Claude Code or Codex skill. The sandbox
+Each skill loads read-only, as a Claude Code, Codex or Pi skill. The sandbox
 has bash, git, curl and Python 3.
 
 ## What it is not
